@@ -13,7 +13,12 @@ sudo install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
 sudo apt-get update -y && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
-sudo usermod -aG docker "$USER"
+# Grant docker access to whoever invoked this and to the default admin account. $USER is unset
+# when the portal's "Run command" executes this as root, and `set -u` would abort on it; naming
+# azureuser explicitly also means the root path still leaves a usable SSH session behind.
+for u in "${SUDO_USER:-$(id -un)}" azureuser; do
+  if id -u "$u" >/dev/null 2>&1; then sudo usermod -aG docker "$u"; fi
+done
 
 # Every size in the free allowance has 1 GiB of RAM, and that - not the vCPU count - is the
 # binding constraint. Swap turns a render spike into a slow request instead of an OOM kill.
