@@ -1,0 +1,48 @@
+# Production compose for an Azure free-tier burstable VM (B2pts_v2 Arm, B2ats_v2 AMD, or B1s).
+# Caddy terminates TLS for the VM's free <label>.<region>.cloudapp.azure.com name; data lives under ./data.
+# Every free size has 1 GiB of RAM, so the limits here are much tighter than the Oracle A1 variant.
+services:
+  pdf-engine:
+    image: ghcr.io/medaamarnadh/pdf-template-service:latest
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__File: /data/poc.db
+      Database__RecreateOnStartup: "false"
+      Docs__ExposeInternal: "false"
+      Demo__Enabled: "true"                     # shared demo login; see runbook section 6
+      Auth__JwtKey: "${JWT_KEY:?set JWT_KEY in .env (openssl rand -base64 48)}"
+      RateLimiting__ApiPerMinute: "120"
+      RateLimiting__RenderPerMinute: "20"
+      RateLimiting__RenderConcurrency: "2"      # 1 GiB of RAM, not the vCPU count, is the limit here
+      # Server GC reserves a heap per core and assumes it owns the machine; on a 1 GiB VM that
+      # spends most of the RAM on empty heap. Workstation GC keeps the footprint small.
+      DOTNET_gcServer: "0"
+    volumes:
+      - ./data:/data
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits: { memory: 700m }                # leaves room for Caddy, sshd and the kernel
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [pdf-engine]
+    deploy:
+      resources:
+        limits: { memory: 128m }
+
+volumes:
+  caddy_data:
+  caddy_config:

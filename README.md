@@ -109,8 +109,16 @@ git tag -a v0.1.0 -m "First POC release" && git push origin v0.1.0
 
 ## Deploy
 
-**Oracle Cloud Always Free (recommended free hosting)** — see `docs/runbooks/deploy-oracle.md`: Arm VM, Docker Compose
-with Caddy TLS from `deploy/oracle/`, SQLite persisted on the VM disk. The release image is built for `linux/amd64` and `linux/arm64`.
+Both runbooks provision one small Linux VM running Docker Compose with Caddy terminating TLS, and keep SQLite on
+the VM's own disk. The release image is built for `linux/amd64` and `linux/arm64`, so either architecture works.
+
+**Azure** — see `docs/runbooks/deploy-azure.md`, with compose and Caddyfile in `deploy/azure/`. Uses a burstable VM
+from the 12-month free allowance (`B2pts_v2` Arm, `B2ats_v2` AMD, or `B1s`) and the VM's free
+`<label>.<region>.cloudapp.azure.com` name, so Let's Encrypt works without owning a domain. Tuned for 1 GiB of RAM.
+
+**Oracle Cloud Always Free** — see `docs/runbooks/deploy-oracle.md`, with compose and Caddyfile in `deploy/oracle/`.
+More generous (up to 4 OCPU / 24 GB, genuinely $0 with no time limit), but A1 capacity is heavily contested and
+`Out of capacity` errors are common.
 
 **Docker** — one container serves both the API and the portal on port 8080:
 ```bash

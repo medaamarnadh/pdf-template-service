@@ -1,0 +1,13 @@
+# Replace with the VM's own DNS name, which Azure gives you free and which resolves publicly, so
+# Let's Encrypt can validate it without you owning a domain:
+#   az vm show -d -g <resource-group> -n <vm-name> --query fqdns -o tsv
+# For a quick HTTP-only check before DNS is set, use ":80" in place of the hostname.
+pdf-demo.eastus.cloudapp.azure.com {
+    encode gzip
+    reverse_proxy pdf-engine:8080
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+}
