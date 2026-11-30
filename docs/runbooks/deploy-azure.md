@@ -11,11 +11,17 @@ never free.
 | Item | Cost |
 |---|---|
 | VM: `B1s`, `B2pts_v2` (Arm) or `B2ats_v2` (AMD) | 750 h/month free for **12 months** — enough for one always-on VM |
-| Standard public IPv4 | **not free**, roughly $3-4/month (Basic SKU is retired) |
+| Standard public IPv4 | **not free**: $0.005/hour, about **$3.65/month** (eastus, per Azure's Retail Prices API). Basic SKU was retired 30 Sept 2025, so there is no cheaper tier |
 | Managed OS disk | metered; a 30 GB Standard SSD is a couple of dollars a month |
 | Outbound data | metered, small for a demo |
 
-The $200 credit covers all of it for the first 30 days. After that expect a few dollars a month.
+The $200 credit covers all of it for the first 30 days. After that expect roughly $6-7/month.
+
+Two things make the public IP unavoidable rather than optional. The free `cloudapp.azure.com` name is a property of
+the public IP resource - the label maps to that address, so there is no hostname without it. And Azure retired
+default outbound access for new virtual networks in September 2025, so a VM with no public IP has no route out at
+all: `apt-get update` and `docker pull` both fail. The alternatives (NAT Gateway, load balancer outbound rules)
+cost several times more. Public IPv6 is free, but an IPv6-only demo is unreachable from most corporate networks.
 
 **The deadline that matters:** you must move the account to pay-as-you-go within 30 days (or when the credit
 runs out, whichever comes first) or Azure **disables the account and its services** — which takes the demo
@@ -117,7 +123,7 @@ Or pin a tag (`:v0.1.0`) in the compose file for controlled upgrades, and roll b
 | Memory headroom | `free -h` and `docker stats --no-stream` |
 | Disk usage | `du -sh data` |
 | Renew TLS | automatic (Caddy) |
-| Stop billing while idle | `az vm deallocate -g "$RG" -n "$VM"` (stopping from inside the VM still bills) |
+| Stop compute billing | `az vm deallocate -g "$RG" -n "$VM"` (stopping from inside the guest still bills; the static IP and disk bill even deallocated) |
 | Tear it all down | `az group delete -n "$RG" --yes` |
 
 `az vm deallocate` is the one to know: a VM shut down from inside the guest keeps billing, while deallocating
