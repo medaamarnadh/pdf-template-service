@@ -5,6 +5,7 @@ import Login from './components/Login'
 import ChangePassword from './components/ChangePassword'
 import Applications from './components/Applications'
 import Keys from './components/Keys'
+import Brand from './components/Brand'
 import { authApi, session, type Me } from './api'
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
         <button className="link" onClick={() => { authApi.logout(); toast('Signed out') }}>Sign out</button>
       </div>
       <nav className="topnav">
+        <Brand size={26} />
         <button className="link" onClick={() => { setScreen('apps'); setApplicationId(null); open(null) }}>Applications</button>
         <button className="link" onClick={() => { setScreen('keys'); setApplicationId(null); open(null) }}>API keys</button>
       </nav>

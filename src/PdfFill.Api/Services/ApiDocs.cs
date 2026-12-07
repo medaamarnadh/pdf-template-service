@@ -21,7 +21,7 @@ public static class ApiDocs
             {
                 doc.Info = new OpenApiInfo
                 {
-                    Title = "PDF Template Service — Render API",
+                    Title = "Formcast — Render API",
                     Version = "v1",
                     Description = "Endpoints for rendering PDFs from a published template and validating payloads. " +
                                   "Authenticate with an API key: 'Authorization: Bearer pdfk_live_...' or 'X-Api-Key: pdfk_live_...'. " +
@@ -49,7 +49,7 @@ public static class ApiDocs
         });
         services.AddOpenApi("internal", o => o.AddDocumentTransformer((doc, _, _) =>
         {
-            doc.Info = new OpenApiInfo { Title = "PDF Template Service — Internal API (portal)", Version = "v1" };
+            doc.Info = new OpenApiInfo { Title = "Formcast — Internal API (portal)", Version = "v1" };
             return Task.CompletedTask;
         }));
         return services;
@@ -67,7 +67,7 @@ public static class ApiDocs
         });
         // human-readable reference for the public doc (Scalar, single script from a CDN); disabled when internal docs are hidden in prod? No: this is the public one.
         app.MapGet("/docs", () => Results.Content("""
-            <!doctype html><html><head><meta charset="utf-8"><title>PDF Template Service — Render API</title></head>
+            <!doctype html><html><head><meta charset="utf-8"><title>Formcast — Render API</title></head>
             <body><script id="api-reference" data-url="/openapi/public.json"></script>
             <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script></body></html>
             """, "text/html")).ExcludeFromDescription();

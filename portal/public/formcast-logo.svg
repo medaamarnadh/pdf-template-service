@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 40" role="img" aria-label="Formcast">
+  <g transform="translate(4 4)">
+    <rect width="32" height="32" rx="8" fill="#1B2430"/>
+    <rect x="9" y="8" width="4" height="16" rx="2" fill="#FFFFFF"/>
+    <rect x="9" y="8" width="13" height="4" rx="2" fill="#3FBBA6"/>
+    <circle cx="25.5" cy="10" r="1.6" fill="#3FBBA6" opacity=".55"/>
+    <rect x="9" y="15" width="9" height="4" rx="2" fill="#FFFFFF"/>
+  </g>
+  <text x="46" y="28" font-family="IBM Plex Sans, Segoe UI, system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.3" fill="#1B2430">form<tspan fill="#1E7C6E">cast</tspan></text>
+</svg>

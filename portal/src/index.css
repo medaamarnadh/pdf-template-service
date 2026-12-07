@@ -113,3 +113,15 @@ input[type=file]{display:none}
 .reveal{border-color:var(--sel)}
 .reveal .secret{margin:10px 0;padding:10px 12px;background:var(--ws);border:1px solid var(--line);border-radius:6px;word-break:break-all}
 .badge{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--bad);color:#fff;vertical-align:middle}
+:root{--brand-tile:#1B2430;--brand-edge:transparent}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--brand-edge:rgba(255,255,255,.14)}}
+:root[data-theme="dark"]{--brand-edge:rgba(255,255,255,.14)}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand-mark{flex:none;display:block}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-name{font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.brand-name em{font-style:normal;color:var(--mapped)}
+.brand-tag{font-size:12.5px;color:var(--muted);margin-top:3px}
+.topnav{align-items:center}
+.topnav .brand{margin-right:12px;padding-right:20px;border-right:1px solid var(--line)}
+.login-brand{display:flex;justify-content:center;margin:8px 0 28px}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { authApi, type Me } from '../api'
+import Brand from './Brand'
 
 interface Props { onLogin: (me: Me) => void }
 
@@ -16,8 +17,9 @@ export default function Login({ onLogin }: Props) {
   }
   return (
     <div className="home" style={{ maxWidth: 420 }}>
+      <div className="login-brand"><Brand size={44} tagline /></div>
       <h1>Sign in</h1>
-      <p className="lead">PDF Template Service portal</p>
+      <p className="lead">to your Formcast portal</p>
       <form className="card insp" onSubmit={submit} style={{ padding: 20 }}>
         <label htmlFor="email">Email</label>
         <input id="email" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} autoFocus />
