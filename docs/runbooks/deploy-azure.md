@@ -87,7 +87,14 @@ cd ~/pdf-template-service
 cp deploy/azure/docker-compose.yml deploy/azure/Caddyfile .
 echo "JWT_KEY=$(openssl rand -base64 48)" > .env                 # token signing key, keep private
 sed -i "s/pdf-demo.eastus.cloudapp.azure.com/<the FQDN from step 3>/" Caddyfile
-docker compose pull && docker compose up -d
+docker compose pull
+# The image runs as a non-root user, and Docker creates a missing bind-mount source owned by root.
+# Without this chown SQLite fails at startup with "unable to open database file" and the container
+# restart-loops behind a 502. Read the uid from the image rather than hardcoding it.
+mkdir -p data
+APPUID=$(docker run --rm --entrypoint sh ghcr.io/medaamarnadh/pdf-template-service:latest -c 'id -u')
+sudo chown -R "$APPUID":"$APPUID" data
+docker compose up -d
 docker compose logs -f pdf-engine        # wait for "Now listening"
 ```
 Then open `https://<fqdn>/` for the portal and `https://<fqdn>/docs` for the API reference. Caddy fetches the

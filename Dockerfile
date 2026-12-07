@@ -24,6 +24,9 @@ RUN dotnet publish src/PdfFill.Api/PdfFill.Api.csproj -c Release -o /app
 # ---- Runtime: one container serves the API and the portal ----
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
+# The aspnet runtime image ships no curl, and the deploy compose files health-check with it.
+# Without this the check exits 127 and the container is reported unhealthy however well it serves.
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app .
 COPY --from=portal /portal/dist ./wwwroot
 ENV ASPNETCORE_URLS=http://+:8080 \
